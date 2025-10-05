@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Variable Theming Playground - DevToolkit</title>
+    <link rel="stylesheet" href="../../style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Tool-specific styles */
+        .tool-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tool-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .tool-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .tool-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+        }
+
+        .back-button:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .playground-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .controls-panel {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .controls-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--gradient-primary);
+        }
+
+        .controls-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .controls-title i {
+            color: var(--primary-color);
+        }
+
+        .control-group {
+            margin-bottom: 2rem;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .control-input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: var(--font-primary);
+            transition: all 0.3s ease;
+        }
+
+        .control-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(255, 107, 53, 0.2);
+        }
+
+        .control-input[type="color"] {
+            height: 50px;
+            padding: 0.25rem;
+            cursor: pointer;
+        }
+
+        .control-input[type="range"] {
+            height: 6px;
+            background: var(--bg-primary);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .control-input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 10px rgba(255, 107, 53, 0.3);
+        }
+
+        .range-value {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-left: 0.5rem;
+        }
+
+        .preset-themes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .preset-theme {
+            padding: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .preset-theme:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .demo-area {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .demo-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--gradient-primary);
+        }
+
+        .themed-content {
+            /* CSS variables will be dynamically updated */
+            --theme-primary: #3498db;
+            --theme-secondary: #2ecc71;
+            --theme-accent: #e74c3c;
+            --theme-background: #ffffff;
+            --theme-surface: #f8f9fa;
+            --theme-text: #2c3e50;
+            --theme-text-secondary: #7f8c8d;
+            --theme-border-radius: 8px;
+            --theme-spacing: 16px;
+            --theme-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            
+            background: var(--theme-background);
+            color: var(--theme-text);
+            border-radius: var(--theme-border-radius);
+            padding: var(--theme-spacing);
+            transition: all 0.3s ease;
+        }
+
+        .demo-header {
+            background: var(--theme-primary);
+            color: white;
+            padding: var(--theme-spacing);
+            border-radius: var(--theme-border-radius);
+            margin-bottom: var(--theme-spacing);
+            box-shadow: var(--theme-shadow);
+        }
+
+        .demo-header h2 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.5rem;
+        }
+
+        .demo-header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .demo-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--theme-spacing);
+            margin-bottom: var(--theme-spacing);
+        }
+
+        .demo-card {
+            background: var(--theme-surface);
+            border: 2px solid var(--theme-primary);
+            border-radius: var(--theme-border-radius);
+            padding: var(--theme-spacing);
+            box-shadow: var(--theme-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .demo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .demo-card h3 {
+            color: var(--theme-primary);
+            margin: 0 0 0.5rem 0;
+            font-size: 1.2rem;
+        }
+
+        .demo-card p {
+            color: var(--theme-text-secondary);
+            margin: 0 0 1rem 0;
+            line-height: 1.5;
+        }
+
+        .demo-button {
+            background: var(--theme-secondary);
+            color: white;
+            border: none;
+            padding: calc(var(--theme-spacing) * 0.5) var(--theme-spacing);
+            border-radius: var(--theme-border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .demo-button:hover {
+            background: var(--theme-accent);
+            transform: translateY(-2px);
+        }
+
+        .demo-navigation {
+            display: flex;
+            gap: calc(var(--theme-spacing) * 0.5);
+            margin-bottom: var(--theme-spacing);
+        }
+
+        .nav-item {
+            background: var(--theme-surface);
+            color: var(--theme-text);
+            padding: calc(var(--theme-spacing) * 0.5) var(--theme-spacing);
+            border-radius: var(--theme-border-radius);
+            text-decoration: none;
+            border: 1px solid var(--theme-primary);
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--theme-primary);
+            color: white;
+        }
+
+        .demo-form {
+            background: var(--theme-surface);
+            padding: var(--theme-spacing);
+            border-radius: var(--theme-border-radius);
+            box-shadow: var(--theme-shadow);
+        }
+
+        .form-group {
+            margin-bottom: var(--theme-spacing);
+        }
+
+        .form-label {
+            display: block;
+            color: var(--theme-text);
+            margin-bottom: calc(var(--theme-spacing) * 0.25);
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: calc(var(--theme-spacing) * 0.5);
+            border: 2px solid var(--theme-primary);
+            border-radius: var(--theme-border-radius);
+            background: var(--theme-background);
+            color: var(--theme-text);
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--theme-secondary);
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.2);
+        }
+
+        .css-output {
+            background: var(--bg-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .css-output::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--gradient-primary);
+        }
+
+        .css-output-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .css-output-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .css-output-title i {
+            color: var(--primary-color);
+        }
+
+        .copy-button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .copy-button:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .css-code {
+            background: var(--bg-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+
+        .css-property {
+            color: #79c0ff;
+        }
+
+        .css-value {
+            color: #a5d6ff;
+        }
+
+        .css-comment {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        @media (max-width: 1024px) {
+            .playground-layout {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .controls-panel {
+                position: static;
+                order: 2;
+            }
+
+            .demo-area {
+                order: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tool-container {
+                padding: 1rem;
+            }
+
+            .back-button {
+                top: 1rem;
+                left: 1rem;
+                padding: 0.5rem 1rem;
+            }
+
+            .demo-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .demo-navigation {
+                flex-wrap: wrap;
+            }
+
+            .preset-themes {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .demo-navigation {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <a href="../../index.html" class="back-button">
+        <i class="fas fa-arrow-left"></i>
+        Back to Tools
+    </a>
+
+    <div class="tool-container">
+        <!-- Header -->
+        <div class="tool-header">
+            <h1 class="tool-title">CSS Variable Theming Playground</h1>
+            <p class="tool-subtitle">
+                Explore the power of CSS custom properties for theming. Adjust colors, spacing, and styles in real-time to see how CSS variables can transform your design system.
+            </p>
+        </div>
+
+        <!-- Main Playground -->
+        <div class="playground-layout">
+            <!-- Controls Panel -->
+            <div class="controls-panel">
+                <h2 class="controls-title">
+                    <i class="fas fa-palette"></i>
+                    Theme Controls
+                </h2>
+
+                <!-- Color Controls -->
+                <div class="control-group">
+                    <label class="control-label">Primary Color</label>
+                    <input type="color" class="control-input" id="primary-color" value="#3498db">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Secondary Color</label>
+                    <input type="color" class="control-input" id="secondary-color" value="#2ecc71">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Accent Color</label>
+                    <input type="color" class="control-input" id="accent-color" value="#e74c3c">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Background Color</label>
+                    <input type="color" class="control-input" id="background-color" value="#ffffff">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Surface Color</label>
+                    <input type="color" class="control-input" id="surface-color" value="#f8f9fa">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Text Color</label>
+                    <input type="color" class="control-input" id="text-color" value="#2c3e50">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Secondary Text Color</label>
+                    <input type="color" class="control-input" id="text-secondary-color" value="#7f8c8d">
+                </div>
+
+                <!-- Spacing Controls -->
+                <div class="control-group">
+                    <label class="control-label">Border Radius</label>
+                    <input type="range" class="control-input" id="border-radius" min="0" max="50" value="8">
+                    <span class="range-value" id="border-radius-value">8px</span>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Spacing</label>
+                    <input type="range" class="control-input" id="spacing" min="4" max="40" value="16">
+                    <span class="range-value" id="spacing-value">16px</span>
+                </div>
+
+                <!-- Preset Themes -->
+                <div class="control-group">
+                    <label class="control-label">Preset Themes</label>
+                    <div class="preset-themes">
+                        <button class="preset-theme" data-theme="default">Default</button>
+                        <button class="preset-theme" data-theme="dark">Dark</button>
+                        <button class="preset-theme" data-theme="ocean">Ocean</button>
+                        <button class="preset-theme" data-theme="forest">Forest</button>
+                        <button class="preset-theme" data-theme="sunset">Sunset</button>
+                        <button class="preset-theme" data-theme="purple">Purple</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Demo Area -->
+            <div class="demo-area">
+                <div class="themed-content" id="themed-content">
+                    <!-- Demo Header -->
+                    <div class="demo-header">
+                        <h2>Your Themed Website</h2>
+                        <p>This layout updates in real-time as you adjust the theme variables</p>
+                    </div>
+
+                    <!-- Demo Navigation -->
+                    <nav class="demo-navigation">
+                        <a href="#" class="nav-item active">Home</a>
+                        <a href="#" class="nav-item">About</a>
+                        <a href="#" class="nav-item">Services</a>
+                        <a href="#" class="nav-item">Contact</a>
+                    </nav>
+
+                    <!-- Demo Cards -->
+                    <div class="demo-cards">
+                        <div class="demo-card">
+                            <h3>Feature One</h3>
+                            <p>This card demonstrates how your theme colors affect different UI elements. Notice how the borders, backgrounds, and text adapt to your color choices.</p>
+                            <button class="demo-button">Learn More</button>
+                        </div>
+                        <div class="demo-card">
+                            <h3>Feature Two</h3>
+                            <p>CSS variables make it easy to maintain consistent design systems across large applications. Change once, update everywhere!</p>
+                            <button class="demo-button">Get Started</button>
+                        </div>
+                        <div class="demo-card">
+                            <h3>Feature Three</h3>
+                            <p>Spacing and border radius adjustments show how geometric properties can dramatically change the feel of your design.</p>
+                            <button class="demo-button">Explore</button>
+                        </div>
+                    </div>
+
+                    <!-- Demo Form -->
+                    <div class="demo-form">
+                        <h3 style="color: var(--theme-primary); margin-bottom: var(--theme-spacing);">Contact Form</h3>
+                        <div class="form-group">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-input" placeholder="Enter your name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-input" placeholder="Enter your email">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Message</label>
+                            <textarea class="form-input" rows="4" placeholder="Enter your message" style="resize: vertical;"></textarea>
+                        </div>
+                        <button class="demo-button">Send Message</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CSS Output Section -->
+        <div class="css-output">
+            <div class="css-output-header">
+                <h3 class="css-output-title">
+                    <i class="fas fa-code"></i>
+                    Generated CSS Variables
+                </h3>
+                <button class="copy-button" id="copy-css">
+                    <i class="fas fa-copy"></i>
+                    Copy CSS
+                </button>
+            </div>
+            <div class="css-code" id="css-code">
+                <!-- CSS will be generated here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
